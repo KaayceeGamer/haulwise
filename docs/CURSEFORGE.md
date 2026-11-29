@@ -2,7 +2,7 @@
 
 Made for **WoW Forever**. Free and open source. No ads, no accounts, no donations. In English, German and French.
 
-**New in 0.20.1:** **Enchant requests** say where to learn each enchant you don't know (click for a waypoint), item **tooltips are shorter** (hold Shift for every mob, quest and craft), and the **Disenchant button** always hits the item it names.
+**New in 0.20.2:** fixes a Lua error when pressing Shift over a mob, and Deals no longer offer recipes a vendor sells.
 
 ---
 

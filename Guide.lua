@@ -73,6 +73,10 @@ local function guideSections() return {
 
 -- What's new, per version, newest first. After an update only the versions you haven't seen show.
 local function newsByVersion() return {
+    { "0.20.2", {
+        L["Fixed a Lua error when pressing Shift over a mob."],
+        L["Deals no longer offer recipes a vendor sells."],
+    } },
     { "0.20.1", {
         L["Enchant requests say where to learn each enchant you don't know; click for a waypoint."],
         L["Item tooltips are shorter: hold Shift to see every mob, quest and craft."],
