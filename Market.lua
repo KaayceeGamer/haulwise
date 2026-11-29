@@ -60,6 +60,14 @@ end
 -- would take more than two weeks to sell.
 local MAX_SELL_DAYS = 14
 
+-- The most a recipe item is worth on the AH when a vendor sells it (nil when no vendor does).
+function GP:VendorRecipeCap(id, vendorPays)
+    local ds = self.ItemSourcesFromData and self:ItemSourcesFromData(id)
+    if not (ds and ds.vendors and #ds.vendors > 0) then return nil end
+    if not vendorPays or vendorPays <= 0 then return 0 end
+    return vendorPays * 4 * 2
+end
+
 function GP:Deals()
     local s = self.db.settings
     local rows = {}
@@ -138,6 +146,13 @@ function GP:Deals()
                 for _, l in ipairs(cheap) do
                     if l.u > market * 0.70 then target = math.min(market, l.u); break end
                 end
+            end
+            -- A recipe a vendor sells is worth at most twice the vendor's price on the AH: nobody
+            -- pays 150g for a pattern a vendor sells for 1g 40s (vendors charge about 4x what they
+            -- pay). When the vendor's price isn't known, it's no deal.
+            if p.k == 9 and target then
+                local cap = self:VendorRecipeCap(id, vendor)
+                if cap then target = math.min(target, cap) end
             end
             local uUnits, uCost, uProfit = 0, 0, 0
             if target and target > 0 and trusted and not unsold and maxUnits > 0 then

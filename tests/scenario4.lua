@@ -1566,4 +1566,14 @@ do -- Names not loaded yet keep their colour from the last scan
   ok(name == "Plans: Test Helm" and quality == 4, "an uncached epic stays purple")
   GP.db.names[9900020], GP.db.quals[9900020] = nil, nil
 end
+do -- A recipe a vendor sells is no "cheap recipe" at 100g: worth at most twice the vendor's price
+  local saved = HaulwiseData.sources
+  local savedNpcs = HaulwiseData.sourceNpcs
+  HaulwiseData.sources = { [9900030] = { { 904 }, {}, 0 } }
+  HaulwiseData.sourceNpcs = { [904] = { "Pratt McGrubben", 0 } }
+  ok(GP:VendorRecipeCap(9900030, 3500) == 28000, "Living Shoulders: at most 2.8g (vendor 1.4g)")
+  ok(GP:VendorRecipeCap(9900031, 3500) == nil, "a drop-only recipe has no cap")
+  HaulwiseData.sources, HaulwiseData.sourceNpcs = saved, savedNpcs
+  ok(type(GP:Deals()) == "table", "deals still build")
+end
 print("NEW FEATURES PASSED")

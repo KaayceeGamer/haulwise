@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **No vendor recipes as deals**: a pattern a vendor sells (Living Shoulders in Feralas) was offered as a *Cheap recipe* at 100g because some listings ask 150g. A recipe a vendor sells now counts as worth at most twice the vendor's price.
+
 ## 0.20.1
 - **Enchant requests say where to learn them**: for an enchant you don't know, the *Learn it* column shows where it's taught (vendor, trainer, drop, the AH, or what Warcraft Wiki says), the tooltip lists every place known, and a click sets a waypoint, just like Recipes.
 - **Shorter tooltips, Shift for all**: with other addons' lines too, item tooltips ran off the top of the screen. Haulwise now shows the best drop on one line, quests in your log and your own recipes, and counts the rest; hold Shift to see every mob, quest and craft.
