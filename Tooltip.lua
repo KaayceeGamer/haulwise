@@ -42,9 +42,17 @@ end)
 
 -- Shift held: tooltips show every line. Holding or letting go redraws the open tooltip.
 function GP.TooltipFull() return IsShiftKeyDown and IsShiftKeyDown() or false end
+-- Only item tooltips, and never in combat: a redraw started by an addon runs "tainted", and a unit
+-- tooltip then hits values the game only lets its own code read (a Lua error in Blizzard's
+-- GameTooltip_UnitColor when Shift was pressed over a mob).
 GP:On("MODIFIER_STATE_CHANGED", function(key)
     if key ~= "LSHIFT" and key ~= "RSHIFT" then return end
-    if GameTooltip and GameTooltip:IsShown() and GameTooltip.RefreshData then pcall(GameTooltip.RefreshData, GameTooltip) end
+    if InCombatLockdown and InCombatLockdown() then return end
+    if not (GameTooltip and GameTooltip:IsShown() and GameTooltip.RefreshData) then return end
+    if GameTooltip.GetUnit and GameTooltip:GetUnit() then return end
+    local item = GameTooltip.GetItem and select(2, GameTooltip:GetItem())
+    if not item then return end
+    pcall(GameTooltip.RefreshData, GameTooltip)
 end)
 
 -- Gear: sell, auction or disenchant? One line with the best move, then what disenchanting gives

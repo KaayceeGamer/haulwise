@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Fixed a Lua error over mobs**: pressing Shift with a mob's tooltip open (in combat especially) gave an error in Blizzard's tooltip code, because Haulwise redrew the tooltip. Only item tooltips are redrawn now, and never in combat.
 - **No vendor recipes as deals**: a pattern a vendor sells (Living Shoulders in Feralas) was offered as a *Cheap recipe* at 100g because some listings ask 150g. A recipe a vendor sells now counts as worth at most twice the vendor's price.
 
 ## 0.20.1
