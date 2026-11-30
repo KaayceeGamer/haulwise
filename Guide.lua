@@ -73,6 +73,9 @@ local function guideSections() return {
 
 -- What's new, per version, newest first. After an update only the versions you haven't seen show.
 local function newsByVersion() return {
+    { "0.21.0", {
+        L["At a vendor, Haulwise lists what's safe to sell there: nothing of yours or your alts' uses it, and the vendor pays at least the AH. Sell these sells 12 at a time, so you can buy them back."],
+    } },
     { "0.20.2", {
         L["Fixed a Lua error when pressing Shift over a mob."],
         L["Deals no longer offer recipes a vendor sells."],

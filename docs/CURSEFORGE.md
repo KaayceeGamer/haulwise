@@ -2,7 +2,7 @@
 
 Made for **WoW Forever**. Free and open source. No ads, no accounts, no donations. In English, German and French.
 
-**New in 0.20.2:** fixes a Lua error when pressing Shift over a mob, and Deals no longer offer recipes a vendor sells.
+**New in 0.21.0:** **Safe to vendor**: at a vendor, Haulwise lists what in your bags is safe to sell there, and sells it 12 at a time so you can buy anything back.
 
 ---
 
@@ -44,6 +44,8 @@ The tooltip shows the whole calculation, and **Best move** says what gets the mo
 - anything you mark to keep
 
 **Clean-up at the bank**: open the bank and a panel shows three things. **Sell**: everything in your bags and bank that nothing of yours needs, with what it's worth and where to sell it. **Keep**: reagents a recipe you or an alt know still gives skill with, or that make a mat for one (Silk Cloth for the bolts a Crimson Silk Vest needs), or that a recipe you can learn soon uses. **Craft**: what you can make for skill right now from what you have, and about how many points it gives. Reagents whose recipes have all gone grey move to Sell. Item tooltips say the same in one line. Also `/haul cleanup`.
+
+**Safe to vendor**: at a vendor, a panel lists what in your bags a vendor pays at least the AH for (after its cut, from last week's scans), plus junk and soulbound items you can't auction, and that nothing of yours needs. It's strict on purpose: never quest items (also for quests you haven't picked up), upgrades, potions and food, recipes, epics, things you use, or any mat of a kind a profession of yours or your alts' uses, even when no known recipe uses it. **Sell these** sells 12 at a time, so all of them can be bought back; right-click a row to keep that item for good.
 
 ### ⚔️ Upgrade Advisor, for you and your alts
 - New gear is compared with what you wear, using **your Pawn scales** if Pawn is installed, or Haulwise's own stat weights per talent tree.
