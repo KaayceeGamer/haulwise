@@ -8,15 +8,49 @@ local L = GP.L
 
 local FRESH = 7 * 86400 -- an AH price older than this doesn't count as "the latest data"
 
+-- Each character's professions are saved at login, so an alt's count even if its profession
+-- windows were never opened.
+local function saveProfList()
+    local c = GP:Char()
+    c.profList = {}
+    for p in pairs(GP:MyProfessions()) do c.profList[p] = true end
+end
+GP:On("PLAYER_ENTERING_WORLD", function() C_Timer.After(3, saveProfList) end)
+GP:On("SKILL_LINES_CHANGED", saveProfList)
+
 -- Professions you and your alts have (same realm and side).
 local function ourProfessions()
     local out = {}
     for p in pairs(GP:MyProfessions()) do out[p] = true end
     for _, c in ipairs(GP:Alts()) do
+        for p in pairs(c.profList or {}) do out[p] = true end
         for p in pairs(c.profs or {}) do out[p] = true end
         for _, rec in pairs(c.recipes or {}) do if rec.prof then out[rec.prof] = true end end
     end
     return out
+end
+
+-- Which professions use each kind of trade good. A mat of a kind a profession of yours uses is
+-- kept even when no recipe we know uses it: we don't know every recipe.
+local ANY = { "Alchemy", "Blacksmithing", "Enchanting", "Engineering", "Leatherworking", "Tailoring",
+              "Jewelcrafting", "Inscription", "Cooking", "First Aid" }
+local BY_KIND = {
+    [1] = { "Engineering" }, [2] = { "Engineering" }, [3] = { "Engineering" },        -- parts, explosives, devices
+    [4] = { "Jewelcrafting" },
+    [5] = { "Tailoring", "First Aid" },                                                -- cloth
+    [6] = { "Leatherworking" },
+    [7] = { "Blacksmithing", "Engineering", "Mining", "Jewelcrafting" },               -- metal and stone
+    [8] = { "Cooking" },                                                               -- meat
+    [9] = { "Alchemy", "Inscription" },                                                -- herbs
+    [12] = { "Enchanting" },
+}
+local function kindUsedByUs(info, profs)
+    local class, sub = info and info.classID, info and info.subclassID
+    if class ~= 7 and class ~= 5 and class ~= 3 then return false end
+    for _, p in ipairs((class == 7 and BY_KIND[sub]) or ANY) do
+        if profs[p] then return true end
+    end
+    return false
 end
 
 -- Does a profession of yours or your alts' use it? (A recipe you know, or one others shared in a
@@ -43,7 +77,13 @@ function GP:VendorSafeItems()
             -- profession of yours uses them.
             local craftMat = protect == L["crafting material"] or protect == L["reagent"] or protect == L["gem"]
                 or protect == "reagent" or protect == L["recipe"]
-            if craftMat and not self:UsedByOurProfessions(r.id, profs) then protect = nil end
+            if craftMat and not self:UsedByOurProfessions(r.id, profs) and not kindUsedByUs(r.info, profs) then protect = nil end
+            local class = r.info and r.info.classID
+            -- Never: recipes (a profession of yours may learn it), consumables you can use
+            -- (potions, food), and anything a quest needs, also one you haven't picked up yet.
+            if class == 9 then protect = protect or "recipe" end
+            if class == 0 and (r.quality or 1) >= 1 then protect = protect or "consumable" end
+            if not protect and self.QuestsNeeding and #self:QuestsNeeding(r.id) > 0 then protect = "quest" end
             if not protect then
                 local why
                 local ah, age = r.d.ah, r.d.ahAge
@@ -145,7 +185,17 @@ function GP:ShowVendorSafe()
         r.right:SetWidth(0)
         r.right:SetWordWrap(false)
         r.right:SetText(GP.Coins(k.total, true) .. "  |cff8a8880" .. (WHY[k.why] or "") .. "|r")
-        r:SetScript("OnClick", function() GP:SellVendorSafe(k); C_Timer.After(0.8, function() GP:ShowVendorSafe() end) end)
+        r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+        r:SetScript("OnClick", function(_, button)
+            if button == "RightButton" then
+                GP.db.keep[k.id] = true   -- never offered again (Bags tab: shift-click to undo)
+                GP.Print(string.format(L["%s is kept: Haulwise won't offer it for selling or deleting (shift-click it on the Bags tab to undo)."], GP.ItemInfo(k.id) or ("#" .. k.id)))
+                GP:ShowVendorSafe()
+                return
+            end
+            GP:SellVendorSafe(k)
+            C_Timer.After(0.8, function() GP:ShowVendorSafe() end)
+        end)
         r.tip = function(t)
             if k.link then t:SetHyperlink(k.link) else t:SetItemByID(k.id) end
             t:AddLine(" ")
@@ -153,7 +203,7 @@ function GP:ShowVendorSafe()
                 t:AddLine(string.format(L["|cffffd700Haulwise|r: a vendor pays %s each, the AH about %s after its cut."],
                     GP.Coins(k.unit), GP.Coins(k.ah or 0)), 1, 1, 1, true)
             end
-            t:AddLine(L["Click to sell it."], 0.4, 0.8, 1)
+            t:AddLine(L["Click to sell it. Right-click to keep it: it's never offered again."], 0.4, 0.8, 1, true)
         end
         r:Show()
         y = y - 22

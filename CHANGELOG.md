@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- **Safe to vendor**: at a vendor, a list shows what in your bags no profession of yours or your alts' uses and a vendor pays at least what the AH would after its cut (from last week's scans), plus junk and soulbound items you can't auction. *Sell these* sells 12 at a time, so you can buy any of them back; click one row to sell just that. Quest items, upgrades, things you use, epics and items you marked to keep are never on it.
+- **Safe to vendor**: at a vendor, a list shows what in your bags no profession of yours or your alts' uses and a vendor pays at least what the AH would after its cut (from last week's scans), plus junk and soulbound items you can't auction. *Sell these* sells 12 at a time, so you can buy any of them back; click one row to sell just that. Never on it: quest items (also for quests you haven't picked up yet), upgrades, things you use, potions and food, recipes, epics, items you marked to keep, and any mat of a kind a profession of yours or your alts' uses (cloth while someone has Tailoring), even when no recipe we know uses it. Right-click a row to keep that item for good.
 
 ## 0.20.2
 - **Fixed a Lua error over mobs**: pressing Shift with a mob's tooltip open (in combat especially) gave an error in Blizzard's tooltip code, because Haulwise redrew the tooltip. Only item tooltips are redrawn now, and never in combat.

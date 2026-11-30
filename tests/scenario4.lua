@@ -1578,11 +1578,12 @@ do -- A recipe a vendor sells is no "cheap recipe" at 100g: worth at most twice 
 end
 do -- Safe to vendor: what no profession of ours uses and a vendor pays more for than the AH
   local c = GP:Char()
-  local savedBags, savedR, savedAlts = W.bags, c.recipes, GP.Alts
+  local savedBags, savedR, savedAlts, savedP0 = W.bags, c.recipes, GP.Alts, c.profs
   GP.Alts = function() return {} end
-  W.items[9900040] = { name = "Odd Trade Good", quality = 1, sell = 500, classID = 7 }   -- vendor 5s, AH below
-  W.items[9900041] = { name = "Useful Cloth", quality = 1, sell = 500, classID = 7 }     -- a recipe of ours uses it
-  W.items[9900042] = { name = "Pricey Thing", quality = 1, sell = 100, classID = 15 }    -- the AH pays more
+  c.profs = {}   -- a character with no crafting profession (the mock's list has Skinning)
+  W.items[9900040] = { name = "Odd Trade Good", quality = 1, sell = 500, k = 7, sk = 11 }   -- vendor 5s, AH below
+  W.items[9900041] = { name = "Useful Cloth", quality = 1, sell = 500, k = 7, sk = 11 }     -- a recipe of ours uses it
+  W.items[9900042] = { name = "Pricey Thing", quality = 1, sell = 100, k = 15 }    -- the AH pays more
   W.bags = { [0] = { size = 4, slots = { { id = 9900040, count = 4 }, { id = 9900041, count = 2 }, { id = 9900042, count = 1 } } } }
   c.recipes = { r9 = { n = "Useful Bolt", prof = "Tailoring", out = 9900043, oq = 1, r = "9900041:2", learned = true, d = 1 } }
   GP.ForgetUses(); GP:ForgetReagentUses()
@@ -1597,9 +1598,25 @@ do -- Safe to vendor: what no profession of ours uses and a vendor pays more for
   ok(not got[9900041], "a mat our recipe uses: not offered")
   ok(not got[9900042], "something the AH pays more for: not offered")
   ok(GP:ShowVendorSafe(), "the panel shows at a vendor")
+  -- Stricter: cloth with Tailoring (no known recipe uses it), a pattern, a potion: never offered
+  local savedProfs = c.profs
+  c.profs = { Tailoring = { rank = 150, max = 225 } }
+  W.items[9900044] = { name = "Strange Cloth", quality = 1, sell = 500, k = 7, sk = 5 }
+  W.items[9900045] = { name = "Pattern: Thing", quality = 1, sell = 500, k = 9 }
+  W.items[9900046] = { name = "Odd Potion", quality = 1, sell = 500, k = 0, maxStack = 5 }
+  W.bags = { [0] = { size = 4, slots = { { id = 9900044, count = 4 }, { id = 9900045, count = 1 }, { id = 9900046, count = 2 } } } }
+  for _, id in ipairs({ 9900044, 9900045, 9900046 }) do GP.db.prices[id] = { p = 300, q = 10, t = W.clock, c = "300:10" } end
+  GP.ForgetUses(); GP:ForgetReagentUses()
+  local strict = {}
+  for _, r in ipairs(GP:VendorSafeItems()) do strict[r.id] = true end
+  ok(not strict[9900044], "cloth is kept while you have Tailoring, even with no known recipe for it")
+  ok(not strict[9900045], "a pattern is never offered")
+  ok(not strict[9900046], "a potion you can use is never offered")
+  for _, id in ipairs({ 9900044, 9900045, 9900046 }) do GP.db.prices[id] = nil end
+  c.profs = savedProfs
   GP.atMerchant = false
   GP.db.prices[9900040], GP.db.prices[9900041], GP.db.prices[9900042] = nil, nil, nil
-  W.bags, c.recipes, GP.Alts = savedBags, savedR, savedAlts
+  W.bags, c.recipes, GP.Alts, c.profs = savedBags, savedR, savedAlts, savedP0
   GP.ForgetUses(); GP:ForgetReagentUses()
 end
 print("NEW FEATURES PASSED")
