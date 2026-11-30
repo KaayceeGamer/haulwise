@@ -1576,4 +1576,30 @@ do -- A recipe a vendor sells is no "cheap recipe" at 100g: worth at most twice 
   HaulwiseData.sources, HaulwiseData.sourceNpcs = saved, savedNpcs
   ok(type(GP:Deals()) == "table", "deals still build")
 end
+do -- Safe to vendor: what no profession of ours uses and a vendor pays more for than the AH
+  local c = GP:Char()
+  local savedBags, savedR, savedAlts = W.bags, c.recipes, GP.Alts
+  GP.Alts = function() return {} end
+  W.items[9900040] = { name = "Odd Trade Good", quality = 1, sell = 500, classID = 7 }   -- vendor 5s, AH below
+  W.items[9900041] = { name = "Useful Cloth", quality = 1, sell = 500, classID = 7 }     -- a recipe of ours uses it
+  W.items[9900042] = { name = "Pricey Thing", quality = 1, sell = 100, classID = 15 }    -- the AH pays more
+  W.bags = { [0] = { size = 4, slots = { { id = 9900040, count = 4 }, { id = 9900041, count = 2 }, { id = 9900042, count = 1 } } } }
+  c.recipes = { r9 = { n = "Useful Bolt", prof = "Tailoring", out = 9900043, oq = 1, r = "9900041:2", learned = true, d = 1 } }
+  GP.ForgetUses(); GP:ForgetReagentUses()
+  GP.db.prices[9900040] = { p = 300, q = 10, t = W.clock, c = "300:10" }
+  GP.db.prices[9900041] = { p = 300, q = 10, t = W.clock, c = "300:10" }
+  GP.db.prices[9900042] = { p = 50000, q = 10, t = W.clock, c = "50000:10" }
+  GP.atMerchant = true
+  local list = GP:VendorSafeItems()
+  local got = {}
+  for _, r in ipairs(list) do got[r.id] = r end
+  ok(got[9900040] and got[9900040].why == "ah", "a trade good no profession of ours uses, vendor pays more: safe to vendor")
+  ok(not got[9900041], "a mat our recipe uses: not offered")
+  ok(not got[9900042], "something the AH pays more for: not offered")
+  ok(GP:ShowVendorSafe(), "the panel shows at a vendor")
+  GP.atMerchant = false
+  GP.db.prices[9900040], GP.db.prices[9900041], GP.db.prices[9900042] = nil, nil, nil
+  W.bags, c.recipes, GP.Alts = savedBags, savedR, savedAlts
+  GP.ForgetUses(); GP:ForgetReagentUses()
+end
 print("NEW FEATURES PASSED")

@@ -104,6 +104,7 @@ local DEFAULTS = {
         hearTrade = true,         -- count enchant requests in trade chat (an estimate, nothing about who is saved)
         useTSM = true,            -- use TradeSkillMaster's prices (DBMarket) when installed, after your own fresh scan
         recipesShowAll = false,   -- Recipes tab: also show recipes far above your skill
+        vendorSafeAtMerchant = true, -- at a vendor, list what's safe to sell there
         stashAtBank = true,       -- at the bank, show which profession reagents to keep and which you're done with
         matsToCrafters = true,    -- at a mailbox, offer to send crafting mats to the alt who uses them
         views = {},               -- [tab] = the view shown ("zones", "sessions", "skill", "vendor", "ah", "sales"...)

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Safe to vendor**: at a vendor, a list shows what in your bags no profession of yours or your alts' uses and a vendor pays at least what the AH would after its cut (from last week's scans), plus junk and soulbound items you can't auction. *Sell these* sells 12 at a time, so you can buy any of them back; click one row to sell just that. Quest items, upgrades, things you use, epics and items you marked to keep are never on it.
+
 ## 0.20.2
 - **Fixed a Lua error over mobs**: pressing Shift with a mob's tooltip open (in combat especially) gave an error in Blizzard's tooltip code, because Haulwise redrew the tooltip. Only item tooltips are redrawn now, and never in combat.
 - **No vendor recipes as deals**: a pattern a vendor sells (Living Shoulders in Feralas) was offered as a *Cheap recipe* at 100g because some listings ask 150g. A recipe a vendor sells now counts as worth at most twice the vendor's price.

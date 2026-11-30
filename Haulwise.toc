@@ -48,6 +48,7 @@ Guide.lua
 Tooltip.lua
 Uses.lua
 Stash.lua
+Vendor.lua
 Favor.lua
 QuestRewards.lua
 Minimap.lua
