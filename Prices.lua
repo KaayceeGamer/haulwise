@@ -421,6 +421,13 @@ end
 local GEAR_CLASS = { [2] = true, [4] = true }
 local MAX_GEAR = 30000
 
+-- A unit price as text. Not "%d": WoW's string.format stops at 2^31 copper (214,748g), and a
+-- listing at the maximum price (9,999,999g) made the whole scan fail ("integer overflow").
+function GP.PriceText(u)
+    if u == math.floor(u) then return string.format("%.0f", u) end
+    return (string.format("%.2f", u):gsub("0+$", ""))
+end
+
 local function finish(lists, names, gear, quals)
     quals = quals or {}
     local db = GP.db
@@ -442,7 +449,7 @@ local function finish(lists, names, gear, quals)
         local cheap = {}
         for i = 1, math.min(5, #list) do
             local u = list[i][1]
-            u = (u == math.floor(u)) and string.format("%d", u) or (string.format("%.2f", u):gsub("0+$", ""))
+            u = GP.PriceText(u)
             cheap[#cheap + 1] = u .. ":" .. list[i][2]
         end
         local rec = { p = math.floor(at(0.10) + 0.5), m = math.floor(at(0.50) + 0.5), q = total, t = t,

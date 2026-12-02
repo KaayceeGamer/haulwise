@@ -73,6 +73,10 @@ local function guideSections() return {
 
 -- What's new, per version, newest first. After an update only the versions you haven't seen show.
 local function newsByVersion() return {
+    { "0.22.0", {
+        L["Click the session line on the HUD to see what your session gave, item by item. Fishing, herbs, ore and chests count now too."],
+        L["Fixed: an AH scan no longer stops when someone lists an item at the maximum price."],
+    } },
     { "0.21.0", {
         L["At a vendor, Haulwise lists what's safe to sell there: nothing of yours or your alts' uses it, and the vendor pays at least the AH. Sell these sells 12 at a time, so you can buy them back."],
     } },

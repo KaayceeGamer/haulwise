@@ -1,8 +1,8 @@
 **Haulwise shows what everything you own is worth, what you can safely throw away, which gear is an upgrade, and where to make gold. It works it out from your own play and from what every Haulwise player shares.**
 
-Made for **WoW Forever**. Free and open source. No ads, no accounts, no donations. In English, German and French.
+Made for **WoW Forever**, in English, German and French. Open source.
 
-**New in 0.21.0:** **Safe to vendor**: at a vendor, Haulwise lists what in your bags is safe to sell there, and sells it 12 at a time so you can buy anything back.
+**New in 0.22.0:** click the session line on the HUD (or a saved session) to see **what your session gave**, item by item, and how much came from kills, gathering, fishing and chests. Fishing, herbs, ore and chests now count in your session, good drops show on the HUD, and an AH scan no longer stops when someone lists an item at the maximum price.
 
 ---
 
@@ -11,7 +11,7 @@ Made for **WoW Forever**. Free and open source. No ads, no accounts, no donation
 Open Haulwise with the **gold bag button on your minimap**, the **Open Haulwise** button on the HUD, or `/haul`. Five tabs, each answering one question: **Farm** (where do I make gold?), **Bags** (what do I own and what's it worth?), **Gear** (what's an upgrade?), **Craft** (what should I craft and learn?) and **Auction House** (what should I buy and sell?).
 
 ### 💰 The HUD — always on screen until you close it
-- Gold per hour this session, with **pause** and **new session** buttons
+- Gold per hour this session, with **pause** and **new session** buttons. A good drop flashes on it for a moment; click it to see what the session gave, item by item.
 - Gold, bag value and your **total worth**. Hover for the full breakdown: vendor value (guaranteed), best value (auction house and disenchanting), bank, gold in the mail, all your characters, and your 10 most valuable items.
 - **Cheapest to throw away**: drag the HUD taller to see more, and Make room deletes with one click.
 - **Sell junk** at vendors
@@ -60,7 +60,7 @@ Haulwise measures:
 - Coins, skinning and pickpocket
 - How fast **you** kill each mob
 
-Each mob is shown with its own portrait (WoW Forever's new mobs too) and valued at your own auction house's prices. Rank by **Safe** gold/hour, so a lucky streak can't fool you. Your farm runs are kept under **Sessions**: where, how long, gold per hour and what you killed. Pause a session for a mailbox run, and dungeons get their own. Switch to **Zones** to see where to go, or set **Zone** to *Where you are* to see what's worth killing right here.
+Each mob is shown with its own portrait (WoW Forever's new mobs too) and valued at your own auction house's prices. Rank by **Safe** gold/hour, so a lucky streak can't fool you. Your farm runs are kept under **Sessions**: where, how long, gold per hour and what you killed. Click one to see what it gave, item by item, with each item's share and how much came from kills, gathering, fishing and chests. Pause a session for a mailbox run, and dungeons get their own. Switch to **Zones** to see where to go, or set **Zone** to *Where you are* to see what's worth killing right here.
 
 Every number says **how sure** it is: what it's based on ("34 kills: 12 yours, 22 from other players") and a word from *rough guess* to *solid*.
 

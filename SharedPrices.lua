@@ -90,7 +90,7 @@ function GP:SharedPriceRecord()
     for i = 1, #list do
         local id = list[i]
         local p = db.prices[id]
-        parts[#parts + 1] = string.format("%d:%d:%d", id, math.floor(p.p), math.min(999999, math.floor(p.q)))
+        parts[#parts + 1] = string.format("%d:%.0f:%d", id, math.floor(p.p), math.min(999999, math.floor(p.q)))
     end
     return string.format("A,%s,%s,%d,%s", where.r, where.f, GP.Day(db.priceScanTime), table.concat(parts, "/")), #parts
 end

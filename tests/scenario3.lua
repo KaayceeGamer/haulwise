@@ -136,6 +136,9 @@ W.equipped = { [5] = 7003 }
 GP.db.chars[GP:CharKey()].equipped = { [7003] = 1 }
 local hr = GP:HoldingsRows(nil, "equipped")
 ok(#hr >= 1 and hr[1].value == 0 and hr[1].worn, "equipped robe is listed but worth nothing")
+local onlyWorn = true
+for _, r in ipairs(GP:HoldingsRows()) do if r.id == 7003 and r.worn then onlyWorn = false end end
+ok(onlyWorn, "all places leaves out the gear you wear")
 print("EQUIPPED PASSED")
 -- Settings window
 GP:ToggleSettings()

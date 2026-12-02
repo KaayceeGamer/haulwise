@@ -220,7 +220,8 @@ function GP:HoldingsRows(charFilter, locFilter)
     for key, c in pairs(self.db.chars) do
         if c.realm == realm and c.faction == faction and (not charFilter or charFilter == key) then
             for _, loc in ipairs(LOCATIONS) do
-                if not locFilter or locFilter == loc then
+                -- Gear you wear shows only when you pick Equipped: it isn't something to sell or move.
+                if (locFilter == loc) or (not locFilter and loc ~= "equipped") then
                     for id, n in pairs(c[loc] or {}) do
                         local r = byId[id]
                         if not r then r = { id = id, count = 0, sellable = 0, where = {} }; byId[id] = r end

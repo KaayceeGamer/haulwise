@@ -78,10 +78,10 @@ local function build()
     sb:SetPoint("TOPLEFT", 8, -30)
     sb:SetPoint("RIGHT", hud.pause, "LEFT", -6, 0)
     sb:SetHeight(16)
-    sb:SetScript("OnClick", function() GP:ToggleSessionPause() end)
+    sb:SetScript("OnClick", function() GP:ShowSessionLoot() end)
     sb:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GP.SessionTooltip(GameTooltip, L["Click to pause or resume. The buttons on the right: pause, and save and start a new session."])
+        GP.SessionTooltip(GameTooltip, L["Click: what this session gave, item by item. The buttons on the right: pause, and save and start a new session."])
         GameTooltip:Show()
     end)
     sb:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -158,13 +158,31 @@ local function build()
     end)
 end
 
+-- A good drop shows on the session line for a few seconds: "+ [Hollow Grouper] x1  1g 42s".
+local FLASH = 6
+local flashUntil, flashText = 0, ""
+function GP:FlashDrop(drop)
+    if not hud or not hud:IsShown() or not drop then return end
+    local name, quality = GP.ItemInfo(drop.id)
+    local color = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
+    local hex = color and color.hex or "|cffffffff"
+    flashText = "|cff5fd35f+|r " .. hex .. "[" .. (name or ("#" .. drop.id)) .. "]|r |cffaaaaaax" .. drop.qty .. "|r  " .. GP.Coins(drop.value, true)
+    flashUntil = GetTime() + FLASH
+    self:RefreshHUD(true)
+    C_Timer.After(FLASH + 0.1, function() GP:RefreshHUD(true) end)
+end
+
 function GP:RefreshHUD(sessionOnly)
     if not hud or not hud:IsShown() then return end
     local s = self.session
     local total, perHour, mins = GP.SessionEarned()
     local paused = GP.SessionPaused()
-    hud.session:SetText(string.format(L["Session  %s|cff8a8880/h   %s · %d kills · %d min|r"],
-        GP.Coins(perHour, true), GP.Coins(total, true), s.kills, mins) .. (paused and ("  |cffff9944" .. L["paused"] .. "|r") or ""))
+    if GetTime() < flashUntil then
+        hud.session:SetText(flashText)
+    else
+        hud.session:SetText(string.format(L["Session  %s|cff8a8880/h   %s · %d kills · %d min|r"],
+            GP.Coins(perHour, true), GP.Coins(total, true), s.kills, mins) .. (paused and ("  |cffff9944" .. L["paused"] .. "|r") or ""))
+    end
     hud.pause:SetNormalTexture(paused and "Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up" or "Interface\\TimeManager\\PauseButton")
     hud.pause:SetHighlightTexture(paused and "Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up" or "Interface\\TimeManager\\PauseButton")
     if sessionOnly then return end

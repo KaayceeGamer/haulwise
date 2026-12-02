@@ -1098,14 +1098,14 @@ local function locPicker()
     return {
         label = function() return L["Where: "] .. (holdLoc and L[GP.LOCATION_LABEL[holdLoc]] or L["All"]) end,
         items = function()
-            local out = { { text = L["All places"], value = false, checked = holdLoc == nil } }
+            local out = { { text = L["All places (not worn)"], value = false, checked = holdLoc == nil } }
             for _, loc in ipairs(LOCATIONS) do
                 out[#out + 1] = { text = L[GP.LOCATION_LABEL[loc]], value = loc, checked = holdLoc == loc }
             end
             return out
         end,
         pick = function(v) holdLoc = v or nil; GP.scrollToTop = true end,
-        tip = L["Show items in one place: bags, bank, worn, mail or on the auction house."],
+        tip = L["Show items in one place: bags, bank, worn, mail or on the auction house. All places leaves out the gear you wear."],
     }
 end
 TAB.holdings = {
@@ -1132,7 +1132,7 @@ TAB.holdings = {
         local _, items = GP:HoldingsRows(holdChar, holdLoc)
         local gold, mail = GP:HoldingsGold()
         return string.format(L["Gold %s   ·   items worth %s %s   ·   gold in mail %s"],
-            Coins(gold, true), Coins(items, true), grey(L["(not counting gear you wear)"]), Coins(mail, true))
+            Coins(gold, true), Coins(items, true), grey(holdLoc == "equipped" and "" or L["(gear you wear: Where > Equipped)"]), Coins(mail, true))
     end,
     empty = L["Nothing here yet.\n\nLog in on each character once. Bank, mail and auctions are read when you open them."],
     click = function(r) GP:SearchAH(r.id) end,
@@ -1475,10 +1475,10 @@ TAB.farm_sessions = {
         return now .. grey("   ·   ") .. string.format(L["best saved: |cffffffff%s|r/h in %s"], Coins(best.perHour, true), best.where)
     end,
     empty = L["No saved sessions yet.\n\nA session is saved when you start a new one (click the session box at the top, or New session here), when you leave a dungeon, or when you come back after 30 minutes away. Sessions under 3 minutes aren't saved."],
-    click = function() end,
+    click = function(r) GP:ShowSessionLoot(r.rec) end,
     tooltip = function(t, r)
         t:AddLine(r.where .. grey("  " .. date("%d %b %H:%M", r.t)), GOLD[1], GOLD[2], GOLD[3])
-        t:AddDoubleLine(L["Loot from kills (worth)"], Coins(r.rec.value or 0), 0.7, 0.7, 0.7, 1, 1, 1)
+        t:AddDoubleLine(L["Loot (worth)"], Coins(r.rec.value or 0), 0.7, 0.7, 0.7, 1, 1, 1)
         if (r.rec.sales or 0) > 0 then t:AddDoubleLine(L["AH sales collected"], Coins(r.rec.sales), 0.7, 0.7, 0.7, 1, 1, 1) end
         if r.rec.mobs and #r.rec.mobs > 0 then
             t:AddLine(" ")
@@ -1492,12 +1492,15 @@ TAB.farm_sessions = {
         if r.rec.items and #r.rec.items > 0 then
             t:AddLine(" ")
             t:AddLine(L["Best loot"], 0.8, 0.8, 0.8)
-            for _, e in ipairs(r.rec.items) do
+            for i, e in ipairs(r.rec.items) do
+                if i > 5 then break end
                 t:AddDoubleLine("  " .. (GP.ItemInfo(e[1]) or ("#" .. e[1])), "x" .. e[2], 1, 1, 1, 0.8, 0.8, 0.8)
             end
         end
+        local src = GP:SessionSources(r.rec)
+        if src then t:AddLine(" "); t:AddLine(src, 0.8, 0.8, 0.8, true) end
         t:AddLine(" ")
-        t:AddLine(L["Right-click to delete this session."], 0.6, 0.6, 0.6)
+        t:AddLine(L["Click: what it gave, item by item. Right-click to delete this session."], 0.6, 0.6, 0.6, true)
     end,
     rightClick = function(r) GP:DeleteSession(r.i) end,
     actions = sessionActions(),
@@ -2142,7 +2145,13 @@ function GP.SessionTooltip(t, clickHint)
     local s = GP.session
     local total, perHour, mins = GP.SessionEarned()
     t:AddLine(L["This session"], 1, 0.82, 0.25)
-    t:AddDoubleLine(L["Loot from kills (worth)"], GP.Coins(s.value or 0), 0.7, 0.7, 0.7, 1, 1, 1)
+    t:AddDoubleLine(L["Loot (worth)"], GP.Coins(s.value or 0), 0.7, 0.7, 0.7, 1, 1, 1)
+    local src = GP.SessionSources and GP:SessionSources(s)
+    if src then t:AddLine("  " .. src, 0.7, 0.7, 0.7, true) end
+    if s.lastDrop then
+        local d = s.lastDrop
+        t:AddDoubleLine(L["Last good drop"], (GP.ItemInfo(d.id) or ("#" .. d.id)) .. " x" .. d.qty .. "  " .. GP.Coins(d.value, true), 0.7, 0.7, 0.7, 1, 1, 1)
+    end
     t:AddDoubleLine(string.format(L["AH sales collected (%d)"], s.salesN or 0), GP.Coins(s.sales or 0), 0.7, 0.7, 0.7, 1, 1, 1)
     t:AddDoubleLine(L["Earned"], GP.Coins(total) .. "  ·  " .. GP.Coins(perHour, true) .. L["/h"], 0.7, 0.7, 0.7, 1, 0.82, 0.25)
     if GetMoney and s.gold0 then

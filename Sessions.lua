@@ -22,16 +22,34 @@ end
 function GP.SessionPaused() return GP.session and not GP.session.since end
 
 -- Loot and kills go into the session only while it runs.
-function GP:SessionLoot(value, money, items)
+-- kind: where it came from: "mob" (kills, pickpocketing), "gather" (skinning, herbs, ore),
+-- "fish", or "container" (chests, and things you open from your bags).
+local GOOD_DROP = 2000 -- a drop worth this much (20s), or green and up, flashes on the HUD
+function GP:SessionLoot(value, money, items, kind)
     local s = self.session
     if not s or not s.since then return end
     s.value = s.value + (value or 0)
     s.money = s.money + (money or 0)
     s.last = time()
+    kind = kind or "mob"
+    s.src = s.src or {}
+    s.src[kind] = (s.src[kind] or 0) + (value or 0)
     if items then
         s.items = s.items or {}
-        for id, qty in pairs(items) do s.items[id] = (s.items[id] or 0) + qty end
+        local best, bestValue = nil, 0
+        for id, qty in pairs(items) do
+            s.items[id] = (s.items[id] or 0) + qty
+            local v = qty * (GP:ItemValue(id) or 0)
+            local _, quality = GP.ItemInfo(id)
+            if (v >= GOOD_DROP or (quality or 0) >= 2) and v >= bestValue then best, bestValue = { id = id, qty = qty, value = v }, v end
+        end
+        if best then
+            best.t = time()
+            s.lastDrop = best
+            if self.FlashDrop then self:FlashDrop(best) end
+        end
     end
+    if self.RefreshSessionLoot then self:RefreshSessionLoot() end
 end
 
 function GP:SessionKill(npc, zone)
@@ -89,8 +107,22 @@ function GP:SaveSession(s)
         t = s.start, secs = math.floor(secs), value = math.floor(s.value or 0), sales = math.floor(s.sales or 0),
         kills = s.kills or 0, char = UnitName and UnitName("player") or "?", zone = zone and zone[1], inst = s.instance,
         mobs = top(s.mobs, 5),
-        items = top(s.items, 5, function(id, qty) return qty * (GP:ItemValue(id) or 0) end),
+        money = math.floor(s.money or 0), src = s.src,
     }
+    -- What it gave: the 30 best items, junk (grey) as one total, and what's left as "other".
+    local worth = function(id, qty) return qty * (GP:ItemValue(id) or 0) end
+    local items, junkN, junkV = {}, 0, 0
+    for id, qty in pairs(s.items or {}) do
+        local _, quality = GP.ItemInfo(id)
+        if quality == 0 then junkN, junkV = junkN + qty, junkV + worth(id, qty) else items[id] = qty end
+    end
+    rec.items = top(items, 30, worth)
+    local shown = 0
+    for _, e in ipairs(rec.items) do shown = shown + worth(e[1], e[2]) end
+    local all = 0
+    for id, qty in pairs(items) do all = all + worth(id, qty) end
+    if junkN > 0 then rec.junk = { junkN, math.floor(junkV) } end
+    if all - shown > 0 then rec.other = math.floor(all - shown) end
     table.insert(self.db.sessions, 1, rec)
     while #self.db.sessions > KEEP do table.remove(self.db.sessions) end
     if self.ForgetRows then self:ForgetRows() end

@@ -1619,4 +1619,42 @@ do -- Safe to vendor: what no profession of ours uses and a vendor pays more for
   W.bags, c.recipes, GP.Alts, c.profs = savedBags, savedR, savedAlts, savedP0
   GP.ForgetUses(); GP:ForgetReagentUses()
 end
+do -- All loot counts in the session: fishing, herb and ore nodes, chests and containers
+  local savedS = GP.session
+  GP.session = GP.NewSession()
+  W.items[9900050] = W.items[9900050] or { name = "Test Fish", quality = 1, sell = 100 }
+  W.items[9900051] = W.items[9900051] or { name = "Test Herb", quality = 1, sell = 200 }
+  W.items[9900052] = W.items[9900052] or { name = "Test Junk", quality = 0, sell = 5 }
+  -- fishing
+  local realFish = IsFishingLoot
+  IsFishingLoot = function() return true end
+  W.loot = { { id = 9900050, q = 2, src = {} } }
+  fire("LOOT_OPENED")
+  IsFishingLoot = realFish
+  ok((GP.session.src.fish or 0) > 0 and GP.session.items[9900050], "a fish counts in the session, as fishing")
+  -- a chest (a game object), opened twice: counted once
+  W.loot = { { id = 9900051, src = { "GameObject-0-1-1-1-180000-0000AA", 3 } }, { id = 9900052, src = { "GameObject-0-1-1-1-180000-0000AA", 4 } } }
+  fire("LOOT_OPENED")
+  fire("LOOT_OPENED")
+  ok(GP.session.items[9900051] == 3 and (GP.session.src.container or 0) > 0, "a chest counts once, as a container")
+  -- the breakdown: items best first, junk on one line
+  local items, extra, total = GP:SessionBreakdown(GP.session)
+  local junk
+  for _, e in ipairs(extra) do if e.label:find("x4") then junk = e end end
+  ok(items[1] and items[1].id == 9900051 and junk and total > 0, "what the session gave: herb first, junk as one line")
+  ok(GP:SessionSources(GP.session) ~= nil, "and where it came from")
+  GP:ShowSessionLoot()
+  -- saved: keeps 30 items, junk and sources
+  GP.session.start, GP.session.secs = time() - 600, 600
+  GP.session.since = nil
+  local before = #(GP.db.sessions or {})
+  ok(GP:SaveSession(GP.session) and GP.db.sessions[1].junk and GP.db.sessions[1].src, "a saved session keeps junk and sources")
+  GP:ShowSessionLoot(GP.db.sessions[1])
+  if #GP.db.sessions > before then table.remove(GP.db.sessions, 1) end
+  GP.session = savedS
+end
+do -- A listing at the maximum price (9,999,999g 99s 99c) is written without "%d" (WoW: integer overflow)
+  ok(GP.PriceText(99999999999) == "99999999999", "max-price listing written as text")
+  ok(GP.PriceText(12.5) == "12.5" and GP.PriceText(300) == "300", "and ordinary prices as before")
+end
 print("NEW FEATURES PASSED")

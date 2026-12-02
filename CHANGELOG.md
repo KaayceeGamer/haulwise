@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.22.0
+- **What a session gave**: click the session line on the HUD, or a session on Farm > Sessions, to see its loot item by item with each one's share and worth, junk on one line, and how much came from kills, gathering, fishing and chests.
+- **All loot counts**: fishing, herbs and ore from nodes, chests and things you open from your bags now count in your session (before, only loot from mobs did, so a herbing or fishing run showed almost nothing).
+- **Good drops show on the HUD**: a drop worth 20s or more, or green and up, shows on the session line for a few seconds.
+- **Holdings leaves out the gear you wear**: *Where: All places* no longer lists your equipped gear; pick *Where: Equipped* to see it.
+- **Fixed: AH scan stopped with "integer overflow"**: one listing at the maximum price (9,999,999g) made the whole scan fail and save nothing. Prices that high are now written safely.
+
 ## 0.21.0
 - **Safe to vendor**: at a vendor, a list shows what in your bags no profession of yours or your alts' uses and a vendor pays at least what the AH would after its cut (from last week's scans), plus junk and soulbound items you can't auction. *Sell these* sells 12 at a time, so you can buy any of them back; click one row to sell just that. Never on it: quest items (also for quests you haven't picked up yet), upgrades, things you use, potions and food, recipes, epics, items you marked to keep, and any mat of a kind a profession of yours or your alts' uses (cloth while someone has Tailoring), even when no recipe we know uses it. Right-click a row to keep that item for good.
 

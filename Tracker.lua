@@ -19,6 +19,8 @@ local status = {}       -- [guid] = "pending" | "empty" | "looted"
 local corpseItems = {}  -- [guid] = { [itemID] = true } from the first loot window
 local gathered = {}     -- [guid] = true once skinned / mined / herbed
 local pickpocketed = {} -- [guid] = true
+local objectItems = {}  -- [guid] = { [itemID] = true }: nodes, chests and containers already counted
+local objectCount = 0
 local npcName, npcLevel = {}, {}
 local lastCast = { id = nil, name = nil, t = 0 }
 
@@ -182,8 +184,34 @@ local function bump(tbl, id, qty)
     e.q = e.q + qty
 end
 
+-- Value of a pile of loot: coins plus items at what they're worth.
+local function lootValue(money, items)
+    local v = money or 0
+    for id, qty in pairs(items) do v = v + qty * (GP:ItemValue(id) or 0) end
+    return v
+end
+
+-- Fishing: everything in the window goes into the session as fishing (not into any mob's data).
+local function onFishingLoot()
+    local items, money = {}, 0
+    for slot = 1, GetNumLootItems() do
+        local kind = GetLootSlotType(slot)
+        if kind == LOOT_MONEY then
+            local _, text = GetLootSlotInfo(slot)
+            money = money + moneyFromText(text)
+        else
+            local id = itemIDFromLink(GetLootSlotLink(slot))
+            if id then
+                local _, _, qty = GetLootSlotInfo(slot)
+                items[id] = (items[id] or 0) + (GP.Safe(qty) or 1)
+            end
+        end
+    end
+    if money > 0 or next(items) then GP:SessionLoot(lootValue(money, items), money, items, "fish") end
+end
+
 local function onLootOpened()
-    if GP.Safe(IsFishingLoot and IsFishingLoot()) then return end
+    if GP.Safe(IsFishingLoot and IsFishingLoot()) then onFishingLoot(); return end
 
     -- Group everything in the window by the corpse it came from (AoE loot has many).
     local bySource = {}
@@ -239,7 +267,7 @@ local function onLootOpened()
                 for id in pairs(b.items) do if not seen[id] then new = true end end
                 if (new or isGatherCast()) and not gathered[guid] then
                     gathered[guid] = true
-                    GP:SessionLoot(value, 0, b.items)
+                    GP:SessionLoot(value, 0, b.items, "gather")
                     if rec then
                         local m = GP:Mob(npc)
                         m.gathered = m.gathered + 1
@@ -268,6 +296,26 @@ local function onLootOpened()
                 corpseItems[guid] = {}
                 for id in pairs(b.items) do corpseItems[guid][id] = true end
                 GP:SessionLoot(value, b.money, b.items)
+            end
+        else
+            -- Not a mob: a herb or ore node, a chest, or a container opened from your bags.
+            -- Counted once per item kind, so reopening a window you closed early doesn't count twice.
+            local seen = objectItems[guid]
+            local first = not seen
+            if first then
+                seen = {}
+                objectItems[guid] = seen
+                objectCount = objectCount + 1
+                if objectCount > 500 then objectItems, objectCount = { [guid] = seen }, 1 end
+            end
+            local items = {}
+            for id, qty in pairs(b.items) do
+                if not seen[id] then items[id] = qty; seen[id] = true end
+            end
+            local money = first and b.money or 0
+            if money > 0 or next(items) then
+                local kind = guid:match("^GameObject") and isGatherCast() and "gather" or "container"
+                GP:SessionLoot(lootValue(money, items), money, items, kind)
             end
         end
     end
