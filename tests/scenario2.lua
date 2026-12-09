@@ -99,6 +99,9 @@ print("PART 2 PASSED")
 local fh = assert(io.open(DIR .. "/tests/community_export.txt"))
 local communityText = fh:read("*a"); fh:close()
 Haulwise_Community = communityText
+-- Without the real bundled data (it changes every day), then with the test's.
+GP.community = nil
+if GP.db.shared then GP.db.shared.community = nil end
 local before = GP:MergedMobs()[113].kills
 GP:LoadBundledCommunity()
 assert(Haulwise_Community == nil, "the bundled text is freed once parsed")

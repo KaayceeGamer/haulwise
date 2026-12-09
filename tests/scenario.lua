@@ -129,6 +129,8 @@ print("group loot ok")
 -- Export / import round trip as a friend.
 local s = GP:ExportString()
 print("export length", #s)
+GP.mergedHeld = nil
+local mergedBefore = GP:MergedMobs()[113].kills -- yours, plus any community data for it
 local myUid = GP.db.uid
 GP.db.uid = "friend00"
 local ok, msg = GP:ImportString(s)
@@ -137,7 +139,7 @@ assert(ok)
 local ok2 = GP:ImportString(s) -- importing again must replace, not double
 GP.db.uid = myUid
 local merged = GP:MergedMobs()[113]
-assert(merged.kills == 2 * GP.db.mobs[113].kills, "merge wrong: " .. merged.kills)
+assert(merged.kills == mergedBefore + GP.db.mobs[113].kills, "merge wrong: " .. merged.kills)
 print("import ok, merged kills", merged.kills)
 local bad, bmsg = GP:ImportString("hello")
 assert(not bad); print(bmsg)

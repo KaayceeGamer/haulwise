@@ -64,6 +64,30 @@ function GP:Mob(npc)
     return m
 end
 
+-- A mob's name when we never saw it (in dungeons the game hides names from addons): ask the
+-- client's creature cache through a tooltip link. It may answer only on a later try, so a miss
+-- is retried after 30 seconds. A name found is kept with the mob.
+local nameTried, askSecond, asked = {}, 0, 0
+function GP.MobName(npc, m)
+    if m and m.name and m.name ~= "?" then return m.name end
+    local own = GP.db and GP.db.mobs and GP.db.mobs[npc]
+    if own and own.name and own.name ~= "?" then return own.name end
+    local t = time()
+    if t ~= askSecond then askSecond, asked = t, 0 end
+    if C_TooltipInfo and C_TooltipInfo.GetHyperlink and asked < 20 and (not nameTried[npc] or t - nameTried[npc] > 30) then
+        nameTried[npc], asked = t, asked + 1
+        local ok, data = pcall(C_TooltipInfo.GetHyperlink, "unit:Creature-0-0-0-0-" .. npc .. "-0000000000")
+        local line = ok and type(data) == "table" and type(data.lines) == "table" and data.lines[1]
+        local name = type(line) == "table" and GP.Safe(line.leftText)
+        if type(name) == "string" and name ~= "" and name ~= "?" then
+            if own then own.name = name end
+            npcName[npc] = name
+            return name
+        end
+    end
+    return npcName[npc] or (GP.L["NPC #"] .. npc)
+end
+
 local function addKill(guid, npc, when)
     local m = GP:Mob(npc)
     m.kills = m.kills + 1

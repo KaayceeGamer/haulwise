@@ -34,6 +34,7 @@ function GP:SessionLoot(value, money, items, kind)
     kind = kind or "mob"
     s.src = s.src or {}
     s.src[kind] = (s.src[kind] or 0) + (value or 0)
+    self:SessionSeen()
     if items then
         s.items = s.items or {}
         local best, bestValue = nil, 0
@@ -50,6 +51,17 @@ function GP:SessionLoot(value, money, items, kind)
         end
     end
     if self.RefreshSessionLoot then self:RefreshSessionLoot() end
+end
+
+-- Where loot and sales came in: the session's zone when it had no kills (gathering, fishing,
+-- a mailbox run).
+function GP:SessionSeen()
+    local s = self.session
+    if not s or not s.since or not GP.ZoneKey then return end
+    local z = GP.ZoneKey()
+    if not z or z == "?" then return end
+    s.seen = s.seen or {}
+    s.seen[z] = (s.seen[z] or 0) + 1
 end
 
 function GP:SessionKill(npc, zone)
@@ -102,7 +114,7 @@ function GP:SaveSession(s)
     local earned = (s.value or 0) + (s.sales or 0)
     if secs < MIN_SECONDS or (earned <= 0 and (s.kills or 0) == 0) then return false end
     self.db.sessions = self.db.sessions or {}
-    local zone = top(s.zones, 1)[1]
+    local zone = top(s.zones, 1)[1] or top(s.seen, 1)[1]
     local rec = {
         t = s.start, secs = math.floor(secs), value = math.floor(s.value or 0), sales = math.floor(s.sales or 0),
         kills = s.kills or 0, char = UnitName and UnitName("player") or "?", zone = zone and zone[1], inst = s.instance,
@@ -201,6 +213,7 @@ function GP:SessionRows()
             best = r.mobs and r.mobs[1] and r.mobs[1][1],
         }
     end
+    table.sort(rows, function(a, b) return a.t > b.t end)
     return rows
 end
 

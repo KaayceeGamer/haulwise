@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.1
+- **Fixed: Cancel on an undercut auction searched for the item instead**: in *Your auctions* beside the auction house, the Cancel button sat level with its row, so the row caught the click and searched the AH, and the auction stayed up. The button now gets the click, and asks first, like the game's own Cancel: *Cancel auction* or *Keep it*, with the deposit you lose and the price you were undercut by.
+- **Sessions newest first**: Farm > Sessions sorts by when a session started. An open-world session set aside for a dungeon used to land below the dungeon runs.
+- **Sessions know where they were without kills**: a gathering, fishing or mailbox session now shows its zone instead of "?".
+- **Dungeon mobs by name where the game allows**: the game hides mob names in dungeons; Haulwise now asks the game's creature cache for the name before falling back to "NPC #".
+
 ## 0.22.0
 - **What a session gave**: click the session line on the HUD, or a session on Farm > Sessions, to see its loot item by item with each one's share and worth, junk on one line, and how much came from kills, gathering, fishing and chests.
 - **All loot counts**: fishing, herbs and ore from nodes, chests and things you open from your bags now count in your session (before, only loot from mobs did, so a herbing or fishing run showed almost nothing).

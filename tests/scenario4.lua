@@ -522,6 +522,25 @@ GP.db.prices[17056] = { p = 30, q = 10, t = W.clock, c = "30:5/40:5" }
 local mine = GP:MyAuctions()
 ok(#mine == 2 and mine[1].id == 4306 and mine[1].undercut and mine[1].cheapest == 450, "your auctions: the undercut one first, sold ones left out")
 ok(not mine[2].undercut, "the cheapest one isn't undercut")
+do -- Cancel on an undercut auction asks first, and only the box's button cancels it
+  local cancelled, searched, box = {}, 0, nil
+  local realCancel, realSearch, realConfirm = C_AuctionHouse.CancelAuction, GP.SearchAH, GP._showBuyConfirm
+  C_AuctionHouse.CancelAuction = function(id) cancelled[#cancelled + 1] = id end
+  GP:UpdateMyAuctions()
+  GP.SearchAH = function() searched = searched + 1 end
+  GP._showBuyConfirm = function(text, data, yes, no) box = { text = text, data = data, yes = yes, no = no } end
+  local row = GP._auctionRows[1]
+  row.cancel:GetScript("OnClick")(row.cancel)
+  ok(box and box.text:find("deposit") and #cancelled == 0 and searched == 0, "Cancel asks first: nothing cancelled, no search")
+  ok(box.yes == GP.L["Cancel auction"] and box.no == GP.L["Keep it"], "the box says Cancel auction / Keep it")
+  local realUpdate = GP.UpdateMyAuctions
+  GP.UpdateMyAuctions = function() end -- (the mock's bags hold items it can't describe)
+  box.data.go()
+  GP.UpdateMyAuctions = realUpdate
+  ok(cancelled[1] == 1, "confirming cancels that auction")
+  C_AuctionHouse.CancelAuction, GP.SearchAH, GP._showBuyConfirm = realCancel, realSearch, realConfirm
+  if GP.db.repost then GP.db.repost[4306] = nil end
+end
 C_AuctionHouse.GetNumCommoditySearchResults = function() return 2 end
 C_AuctionHouse.GetCommoditySearchResultInfo = function(_, i)
   return ({ { unitPrice = 400, quantity = 10, containsOwnerItem = true, numOwnerItems = 10 }, { unitPrice = 520, quantity = 3 } })[i]
@@ -1649,6 +1668,7 @@ do -- All loot counts in the session: fishing, herb and ore nodes, chests and co
   GP.session.since = nil
   local before = #(GP.db.sessions or {})
   ok(GP:SaveSession(GP.session) and GP.db.sessions[1].junk and GP.db.sessions[1].src, "a saved session keeps junk and sources")
+  ok(GP.db.sessions[1].zone and GP.db.sessions[1].zone ~= "?", "a session with no kills still knows where it was")
   GP:ShowSessionLoot(GP.db.sessions[1])
   if #GP.db.sessions > before then table.remove(GP.db.sessions, 1) end
   GP.session = savedS
@@ -1656,5 +1676,21 @@ end
 do -- A listing at the maximum price (9,999,999g 99s 99c) is written without "%d" (WoW: integer overflow)
   ok(GP.PriceText(99999999999) == "99999999999", "max-price listing written as text")
   ok(GP.PriceText(12.5) == "12.5" and GP.PriceText(300) == "300", "and ordinary prices as before")
+end
+do -- Sessions list newest first, even when an outdoor session was saved after a dungeon one
+  local keep = GP.db.sessions
+  GP.db.sessions = { { t = 100, secs = 600, value = 1, zone = "A" }, { t = 300, secs = 600, value = 1, inst = "B" }, { t = 200, secs = 600, value = 1, zone = "C" } }
+  local rows = GP:SessionRows()
+  ok(rows[1].t == 300 and rows[2].t == 200 and rows[3].t == 100 and rows[1].i == 2, "sessions newest first, still deleting the right one")
+  GP.db.sessions = keep
+end
+do -- A mob we never saw named (dungeons hide names): asked from the creature cache
+  local real = C_TooltipInfo
+  C_TooltipInfo = { GetHyperlink = function(link)
+    if link:find("%-7286%-") then return { lines = { { leftText = "Zul'Farrak Zombie" } } } end
+  end }
+  ok(GP.MobName(7286) == "Zul'Farrak Zombie", "a dungeon mob's name from the creature cache")
+  ok(GP.MobName(7287):find("7287"), "and NPC # when the cache doesn't know it")
+  C_TooltipInfo = real
 end
 print("NEW FEATURES PASSED")

@@ -73,6 +73,10 @@ local function guideSections() return {
 
 -- What's new, per version, newest first. After an update only the versions you haven't seen show.
 local function newsByVersion() return {
+    { "0.22.1", {
+        L["Fixed: Cancel on an undercut auction now cancels it (after asking) instead of searching for the item."],
+        L["Farm > Sessions shows the newest first, and sessions without kills show where they were."],
+    } },
     { "0.22.0", {
         L["Click the session line on the HUD to see what your session gave, item by item. Fishing, herbs, ore and chests count now too."],
         L["Fixed: an AH scan no longer stops when someone lists an item at the maximum price."],

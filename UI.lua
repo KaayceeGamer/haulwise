@@ -1462,7 +1462,7 @@ TAB.farm_sessions = {
             where = r.where, char = grey(r.char),
             secs = h > 0 and string.format("%d:%02d", h, mm) or string.format(L["%d min"], mm),
             earned = Coins(r.earned, true), perHour = Coins(r.perHour, true), kills = tostring(r.kills),
-            best = r.best and ((m and m.name) or (L["NPC #"] .. r.best)) .. grey(" x" .. r.rec.mobs[1][2]) or grey("–"),
+            best = r.best and GP.MobName(r.best, m) .. grey(" x" .. r.rec.mobs[1][2]) or grey("–"),
         }
     end,
     hero = function(rows)
@@ -1486,7 +1486,7 @@ TAB.farm_sessions = {
             local merged = GP:MergedMobs()
             for _, e in ipairs(r.rec.mobs) do
                 local m = merged[e[1]]
-                t:AddDoubleLine("  " .. ((m and m.name) or (L["NPC #"] .. e[1])), "x" .. e[2], 1, 1, 1, 0.8, 0.8, 0.8)
+                t:AddDoubleLine("  " .. GP.MobName(e[1], m), "x" .. e[2], 1, 1, 1, 0.8, 0.8, 0.8)
             end
         end
         if r.rec.items and #r.rec.items > 0 then

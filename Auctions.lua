@@ -9,6 +9,7 @@ local L = GP.L
 local MAX_ROWS = 8
 local W = 290
 local panel, rows = nil, {}
+GP._auctionRows = rows -- for the tests
 local live = {} -- [itemID] = { t, cheapest other unit price } from the newest search results
 
 local function isCommodity(a)
@@ -108,8 +109,12 @@ local function rowFor(i)
     local row = rows[i]
     if row then return row end
     row = GP.ItemRow(panel, W - 20)
-    row.cancel = GP.FlatButton(panel, L["Cancel"], 54, 18)
+    -- The button sits on top of the row (its child), so a click on it never reaches the row,
+    -- which searches the AH for the item.
+    row.cancel = GP.FlatButton(row, L["Cancel"], 54, 18)
     row.cancel:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+    local level = row.GetFrameLevel and row:GetFrameLevel()
+    if type(level) == "number" then row.cancel:SetFrameLevel(level + 2) end
     rows[i] = row
     return row
 end
@@ -230,13 +235,30 @@ function GP:UpdateMyAuctions()
         if a.undercut and a.auctionID and C_AuctionHouse.CancelAuction then
             row.cancel:SetLabel(L["Cancel"])
             row.cancel:SetScript("OnClick", function()
-                local ok = pcall(C_AuctionHouse.CancelAuction, a.auctionID)
-                if not ok then
-                    GP.Print(L["Couldn't cancel it here. Cancel it on the Auctions tab."])
-                else
-                    GP:RememberRepost(a)
-                    GP.Print(string.format(L["Cancelled %s. When it's back in your bags, post it again from this panel."], GP.ItemInfo(a.id) or "?"))
+                -- Asked first, like the game's own Cancel: the deposit doesn't come back.
+                local text = string.format(L["Cancel your auction of %s?"], (a.qty or 1) > 1 and (a.qty .. " " .. (GP.ItemInfo(a.id) or "?")) or (GP.ItemInfo(a.id) or "?"))
+                local cost
+                if C_AuctionHouse.GetCancelCost then
+                    local okc, c = pcall(C_AuctionHouse.GetCancelCost, a.auctionID); cost = okc and GP.Safe(c) or nil
                 end
+                if type(cost) == "number" and cost > 0 then
+                    text = text .. "\n" .. string.format(L["It costs %s, and the deposit is lost."], GP.Coins(cost))
+                else
+                    text = text .. "\n" .. L["The deposit is lost."]
+                end
+                if a.undercut and a.cheapest then
+                    text = text .. "\n|cffa0a0a0" .. string.format(L["Someone lists it at %s."], GP.Coins(a.cheapest)) .. "|r"
+                end
+                GP._showBuyConfirm(text, { go = function()
+                    local ok = pcall(C_AuctionHouse.CancelAuction, a.auctionID)
+                    if not ok then
+                        GP.Print(L["Couldn't cancel it here. Cancel it on the Auctions tab."])
+                    else
+                        GP:RememberRepost(a)
+                        GP.Print(string.format(L["Cancelled %s. When it's back in your bags, post it again from this panel."], GP.ItemInfo(a.id) or "?"))
+                    end
+                    GP:UpdateMyAuctions()
+                end }, L["Cancel auction"], L["Keep it"])
             end)
             row.cancel:Show()
         end

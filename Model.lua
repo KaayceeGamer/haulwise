@@ -293,7 +293,7 @@ function GP:Evaluate(npc, m)
     for _, l in ipairs(lines) do if not l.priced and l.vendor == 0 then unpriced = unpriced + 1 end end
 
     return {
-        npc = npc, name = m.name or (L["NPC #"] .. npc), zone = topZone(m.zones),
+        npc = npc, name = GP.MobName(npc, m), zone = topZone(m.zones),
         minL = m.minL, maxL = m.maxL, kills = m.kills, own = m.own or m.kills, kph = kph, measured = measured,
         perKill = est / kph, est = est, safe = safe, coinsPerKill = money / tries,
         estimated = m.est ~= nil, estOnly = m.est ~= nil and m.kills == 0,
@@ -589,7 +589,7 @@ function GP:SourcesFor(itemID, max)
     local function add(npc, m)
         local e = m.items[itemID]
         if e and m.kills > 0 then
-            out[#out + 1] = { name = m.name or (L["NPC #"] .. npc), chance = e.k / m.kills, kills = m.kills,
+            out[#out + 1] = { name = GP.MobName(npc, m), chance = e.k / m.kills, kills = m.kills,
                               lo = (GP.Wilson(e.k, m.kills)) }
         end
     end

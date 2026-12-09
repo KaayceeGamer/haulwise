@@ -2,7 +2,7 @@
 
 Made for **WoW Forever**, in English, German and French. Open source.
 
-**New in 0.22.0:** click the session line on the HUD (or a saved session) to see **what your session gave**, item by item, and how much came from kills, gathering, fishing and chests. Fishing, herbs, ore and chests now count in your session, good drops show on the HUD, and an AH scan no longer stops when someone lists an item at the maximum price.
+**New in 0.22.1:** the **Cancel** button on an undercut auction now cancels it (after asking, like the game does) instead of searching for the item. Sessions are listed newest first, and sessions without kills show where they were.
 
 ---
 
@@ -89,7 +89,7 @@ Every number says **how sure** it is: what it's based on ("34 kills: 12 yours, 2
 ### 🏷️ Selling help at the auction house
 When you put an item up for sale, Haulwise suggests a price that undercuts the real market (not the troll listings), says how fast it sells, and warns you when a vendor would pay more. **Use price** fills it in; you press Post.
 
-**Your auctions**: a panel beside the auction house lists what you have up for sale, undercut ones first. Click one to check the newest price; undercut ones get a Cancel button, and once the item is back in your bags a Post button puts it up again at the sell helper's price (you confirm quantity, price and deposit first).
+**Your auctions**: a panel beside the auction house lists what you have up for sale, undercut ones first. Click one to check the newest price; undercut ones get a Cancel button (it asks first, since the deposit is lost), and once the item is back in your bags a Post button puts it up again at the sell helper's price (you confirm quantity, price and deposit first).
 
 ### 🔎 What is this item for?
 Item tooltips show:
